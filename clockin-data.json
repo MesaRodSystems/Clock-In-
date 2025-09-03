@@ -1,0 +1,32 @@
+[
+  {
+    "name": "fresh start",
+    "date": "9/3/2025",
+    "time": "6:12:48 AM",
+    "location": {
+      "latitude": 29.8498571,
+      "longitude": -95.3772733
+    },
+    "selfie": "http://localhost:3000/selfies/1756897968644-selfie.png"
+  },
+  {
+    "name": "does it auto update?",
+    "date": "9/3/2025",
+    "time": "6:13:41 AM",
+    "location": {
+      "latitude": 29.8498565,
+      "longitude": -95.3772743
+    },
+    "selfie": "http://localhost:3000/selfies/1756898021579-selfie.png"
+  },
+  {
+    "name": "Raymundo Miller",
+    "date": "9/3/2025",
+    "time": "06:26 AM",
+    "location": {
+      "latitude": 29.8498575,
+      "longitude": -95.3772754
+    },
+    "selfie": "http://localhost:3000/selfies/1756898792975-selfie.png"
+  }
+]

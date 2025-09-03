@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Admin Dashboard</h1>
+    <label>Password: <input type="password" id="adminPassword"></label>
+    <button id="downloadExcel">Download Excel</button>
+
+    <h2>Clock-In Records</h2>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Location</th>
+          <th>Selfie</th>
+        </tr>
+      </thead>
+      <tbody id="dataTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadData(){
+      const res = await fetch('/api/clockin-data');
+      const data = await res.json();
+      const table = document.getElementById('dataTable');
+      table.innerHTML = '';
+      data.forEach(entry=>{
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${entry.name}</td>
+          <td>${new Date(entry.timestamp).toLocaleDateString()}</td>
+          <td>${new Date(entry.timestamp).toLocaleTimeString()}</td>
+          <td>${entry.location ? `Lat: ${entry.location.latitude}, Long: ${entry.location.longitude}` : 'N/A'}</td>
+          <td>${entry.selfie ? `<img src="${entry.selfie}" width="100">`:'N/A'}</td>
+        `;
+        table.appendChild(row);
+      });
+    }
+
+    document.getElementById('downloadExcel').addEventListener('click',async()=>{
+      const password = document.getElementById('adminPassword').value;
+      if(!password) return alert("Enter password");
+      const res = await fetch('/download-excel',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({password})
+      });
+      if(!res.ok) return alert("Invalid password or error downloading file");
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href=url;
+      a.download='clockin-data.xlsx';
+      a.click();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

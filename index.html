@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Clock-In</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Banner -->
+  <header class="banner">
+    <img src="logo.png" alt="Company Logo" class="logo">
+    <h1>Employee Clock-In</h1>
+  </header>
+
+  <!-- Centered container -->
+  <div class="container">
+    <form id="clockinForm" enctype="multipart/form-data">
+      <label>Name:
+        <input type="text" id="name" placeholder="Enter your name" required>
+      </label>
+
+      <video id="video" width="320" height="240" autoplay></video>
+      <button type="button" id="takeSelfie">Take Selfie</button>
+
+      <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+      <img id="preview" width="320" height="240">
+
+      <button type="submit">Clock In</button>
+    </form>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const preview = document.getElementById('preview');
+    const ctx = canvas.getContext('2d');
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => video.srcObject = stream)
+      .catch(err => alert('Camera access denied: ' + err));
+
+    document.getElementById('takeSelfie').addEventListener('click', () => {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      preview.src = canvas.toDataURL('image/png');
+    });
+
+    document.getElementById('clockinForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!preview.src) return alert("Please take a selfie before submitting");
+
+      const name = document.getElementById('name').value;
+      const date = new Date().toLocaleDateString();
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+      let location = null;
+
+      try {
+        const pos = await new Promise((resolve, reject) =>
+          navigator.geolocation.getCurrentPosition(resolve, reject)
+        );
+        location = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+      } catch { console.warn("Location unavailable"); }
+
+      canvas.toBlob(async blob => {
+        const formData = new FormData();
+        formData.append('name', name);
+        formData.append('date', date);
+        formData.append('time', time);
+        formData.append('location', JSON.stringify(location));
+        formData.append('selfie', blob, 'selfie.png');
+
+        const res = await fetch('/clock-in', { method: 'POST', body: formData });
+        const result = await res.json();
+        alert(result.message || result.error);
+
+        document.getElementById('clockinForm').reset();
+        preview.src = '';
+      }, 'image/png');
+    });
+  </script>
+</body>
+</html>
